@@ -1,0 +1,9 @@
+Digseum - Archipelago world
+
+0.1.0
+- First release.
+- Checks: shop upgrades, dream tree upgrades, relics, dig site funding and dig site levels.
+- Items: every shop and dream tree upgrade level, Progressive Dig Site, Where Am I?, and filler.
+- Goals: Nightmare, Astral Plane and Dream Tree.
+- Options for gold and Dream Fragment speed, and for the number of dig site level checks.
+- In-game connection screen, item messages and text console.
