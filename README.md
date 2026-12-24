@@ -4,7 +4,7 @@ An [Archipelago](https://archipelago.gg) multiworld implementation for **Digseum
 connects the game to a multiworld. The mod changes the game in memory when it starts, so the game's own files are never
 edited, and it can be turned off at any time.
 
-**Version 0.1.0.** Please report any problems as issues.
+**Version 1.0.0.** Please report any problems as issues.
 Tested with Archipelago 0.6.8 and the Windows version of the game from Steam.
 
 ## What is randomized

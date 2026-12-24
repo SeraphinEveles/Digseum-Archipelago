@@ -1,6 +1,6 @@
 Digseum - Archipelago world
 
-0.1.0
+1.0.0
 - First release.
 - Checks: shop upgrades, dream tree upgrades, relics, dig site funding and dig site levels.
 - Items: every shop and dream tree upgrade level, Progressive Dig Site, Where Am I?, and filler.
