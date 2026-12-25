@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parent.parent
 WORLD, MOD, DIST = ROOT / "digseum", ROOT / "mod", ROOT / "dist"
 sys.path.insert(0, str(ROOT))
 pkg = types.ModuleType("digseum"); pkg.__path__ = [str(WORLD)]; sys.modules["digseum"] = pkg
+from digseum.game_data import SHOP, SITES  # noqa: E402
 from digseum.names import ITEMS, LOCATIONS  # noqa: E402
 
 
@@ -47,7 +48,9 @@ with zipfile.ZipFile(GODOT_AP / "assets.zip") as z:
     files |= {name: z.read(name) for name in z.namelist()}
 files |= {f"digseum_ap/{n}.gd": (MOD / f"src/{n}.gd").read_bytes() for n in ("mod", "ui", "patcher")}
 files["digseum_ap/data.json"] = json.dumps({"items": {k: v[1] for k, v in ITEMS.items()},
-                                            "locations": {k: v[1] for k, v in LOCATIONS.items()}}).encode()
+                                            "locations": {k: v[1] for k, v in LOCATIONS.items()},
+                                            "shop_prices": {u[0]: u[2] for u in SHOP},
+                                            "site_prices": {s[0]: s[2:4] for s in SITES[1:13]}}).encode()
 write_pck(DIST / "mod/ap_mod/digseum_ap.pck", files)
 shutil.copy(MOD / "src/boot.gd", DIST / "mod/ap_mod/boot.gd")
 shutil.copy(MOD / "godot_ap_src/LICENSE-GodotAP.md", DIST / "mod/ap_mod/LICENSE-GodotAP.md")

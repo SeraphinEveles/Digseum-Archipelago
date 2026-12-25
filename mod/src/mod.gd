@@ -6,6 +6,13 @@ const Ui = preload("res://digseum_ap/ui.gd")
 const GOAL_NIGHTMARE := 0
 const GOAL_ASTRAL := 1
 const GOAL_DREAM_TREE := 2
+# Background of dream tree tiles with a hinted check, most important first.
+const HINT_COLORS := [
+	[NetworkHint.Status.PRIORITY, Color("a548ff")],
+	[NetworkHint.Status.UNSPECIFIED, Color("2f7dff")],
+	[NetworkHint.Status.NON_PRIORITY, Color("2f7dff")],
+	[NetworkHint.Status.AVOID, Color("c4622d")],
+]
 
 var loc_ids := {}    # key -> location id
 var loc_keys := {}   # location id -> key
@@ -22,6 +29,7 @@ var playing := false     # a slot's save is loaded
 var slot_id := ""
 var items: Array = []    # keys of received items, in order
 var item_from: Array = []
+var dream_hints := {}    # dream upgrade id -> {level: hint status}, for hints not found yet
 
 # Saved with the game
 var checked := {}        # keys of checks done here
@@ -47,10 +55,17 @@ func _ready() -> void:
 		ui.fail("This version of Digseum isn't supported by the\nArchipelago mod, so the game may not work properly.\n" + "\n".join(patcher.errors.slice(0, 3)))
 		for e in patcher.errors: push_error("Digseum Archipelago: " + e)
 		return
+	for id: String in data.shop_prices:
+		var upgrade: Upgrade = UpgradeStore.search(id)
+		for i in upgrade.costs.size(): upgrade.costs[i] = data.shop_prices[id][i]
+	for id: String in data.site_prices:
+		var site: Location = LocationStore.search(id)
+		site.unlock_cost = data.site_prices[id][0]
+		site.excavation_cost = data.site_prices[id][1]
 	DirAccess.make_dir_recursive_absolute("user://ap_saves")
 
 	Archipelago.AP_GAME_NAME = "Digseum"
-	Archipelago.AP_CLIENT_VERSION = Version.val(0, 1, 0)
+	Archipelago.AP_CLIENT_VERSION = Version.val(1, 1, 0)
 	Archipelago.connected.connect(_on_connected)
 	Archipelago.disconnected.connect(_on_disconnected)
 	Archipelago.connectionrefused.connect(func(_c, json): ui.set_status("Refused: " + ", ".join(json.get("errors", ["unknown"]))))
@@ -81,13 +96,14 @@ func _on_connected(conn: ConnectionInfo, _json: Dictionary) -> void:
 		Archipelago.ap_disconnect()
 		return
 	var slot: Dictionary = conn.slot_data
-	if int(slot.get("format", 0)) != 1:
+	if not int(slot.get("format", 0)) in [1, 2]:
 		ui.set_status("This seed needs a different mod version.")
 		Archipelago.ap_disconnect()
 		return
 	if id != slot_id:
 		items = []
 		item_from = []
+		dream_hints = {}
 	slot_id = id
 	gold_multiplier = int(slot.gold_multiplier)
 	fragment_multiplier = int(slot.dream_fragment_multiplier)
@@ -96,6 +112,7 @@ func _on_connected(conn: ConnectionInfo, _json: Dictionary) -> void:
 	has_slot = true
 	conn.obtained_items.connect(func(_new): _items_changed(conn))
 	conn.force_scout_all()
+	conn.set_hint_notify(func(hints): _hints_changed(conn, hints))
 	ui.set_status("Connected as " + conn.get_player_name(-1, false))
 	_refresh_menu()
 	if playing:
@@ -120,6 +137,15 @@ func _items_changed(conn: ConnectionInfo) -> void:
 	if items.size() > before: _announce(before)
 	rebuild()
 	_use_items()
+
+func _hints_changed(conn: ConnectionInfo, hints: Array) -> void:
+	dream_hints = {}
+	for hint: NetworkHint in hints:
+		if hint.item.src_player_id != conn.player_id or hint.status == NetworkHint.Status.FOUND: continue
+		var key: PackedStringArray = loc_keys.get(hint.item.loc_id, "").split(":")
+		if key[0] != "dream": continue
+		if not dream_hints.has(key[1]): dream_hints[key[1]] = {}
+		dream_hints[key[1]][int(key[2])] = hint.status
 
 func _announce(from: int) -> void:
 	if items.size() - from > 6:
@@ -279,6 +305,30 @@ func _merge_levels(levels: Dictionary, upgrade, kind: String, limit: int) -> voi
 	if level > 0: levels[upgrade] = level
 
 
+# --- Hints on the dream tree ---------------------------------------------------
+
+# Levels of a dream upgrade that are hinted and not bought yet, in order.
+func hinted_levels(id: String) -> Array:
+	var levels: Array = dream_hints.get(id, {}).keys().filter(
+			func(level): return not checked.has("dream:%s:%d" % [id, level]))
+	levels.sort()
+	return levels
+
+# Called every frame for each tile. The game's own border color still shows what can be bought.
+func tint_tile(tile: DreamTreeNode) -> void:
+	if not tile.has_meta("ap_color"): tile.set_meta("ap_color", tile.color)
+	var color: Color = tile.get_meta("ap_color")
+	if dream_hints.has(tile.upgrade_id):
+		var statuses: Array = hinted_levels(tile.upgrade_id).map(func(level): return dream_hints[tile.upgrade_id][level])
+		if statuses:
+			color = HINT_COLORS[1][1]
+			for entry: Array in HINT_COLORS:
+				if entry[0] in statuses:
+					color = entry[1]
+					break
+	if tile.color != color: tile.color = color
+
+
 # --- Text ---------------------------------------------------------------------
 
 func _scouted(key: String) -> NetworkItem:
@@ -298,4 +348,10 @@ func describe(kind: String, id: String, level: int) -> String:
 	var limit: int = UpgradeStore.search(id).max_level() if kind == "shop" else UpgradeStore.search_dream(id).get_max_level()
 	var owned := "Received %d / %d" % [mini(items.count("%s:%s" % [kind, id]), limit), limit]
 	if level > limit: return owned
-	return "%s\n%s" % [reward_text(key), owned]
+	var text := "%s\n%s" % [reward_text(key), owned]
+	if kind == "dream":
+		for hinted: int in hinted_levels(id):
+			if limit == 1: text += "\nHinted!"
+			elif hinted == level: text += "\nHinted: this level"
+			else: text += "\nHinted: Lv. %d, %s" % [hinted, reward_text("dream:%s:%d" % [id, hinted])]
+	return text

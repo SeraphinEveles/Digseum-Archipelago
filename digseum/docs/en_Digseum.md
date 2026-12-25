@@ -23,6 +23,9 @@ can be done before the site is open. The Brink of Reality opens with the **Where
 
 - Third Eye is an item, and reveals the hidden part of the dream tree as usual.
 - One-Time and Unchanged are not in the pool, because sites and shop upgrades are already permanent.
+- Gold prices above 1T are lower than in the normal game, for dig sites and shop upgrades.
+- Dream tree tiles change color when a check on them has been hinted: purple for priority, blue for other hints, and orange
+  for items marked to avoid. The tooltip says which level is hinted.
 - Steam achievements are turned off while the mod is on.
 - Filler: Gold Pouch (5 minutes of income), Dream Fragment Bundle, and Relic Polish (levels for every relic you own).
 

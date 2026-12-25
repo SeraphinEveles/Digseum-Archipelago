@@ -370,3 +370,21 @@ PICKAXE_AREA = [[0, 0, 0, 0, 0, 0, 0, 0, 0],
  [2, 3, 3, 3, 0, 3, 3, 3, 2],
  [3, 3, 3, 3, 0, 3, 3, 3, 3]]
 
+
+# Late game prices -----------------------------------------------------------------------------------------------
+# The game expects income to explode at the end, from many prestiges spent on relic levels. A multiworld run is much
+# shorter, so gold prices above PRICE_KNEE grow more slowly. The mod gets these same prices from data.json.
+PRICE_KNEE = 1e12
+PRICE_GROWTH = 0.4
+
+
+def balanced_price(price: float) -> float:
+    if price <= PRICE_KNEE:
+        return price
+    return float(f"{PRICE_KNEE * (price / PRICE_KNEE) ** PRICE_GROWTH:.1e}")
+
+
+SHOP = [(id_, name, [balanced_price(cost) for cost in costs], values) for id_, name, costs, values in SHOP]
+# Digs keep costing a fifth of the unlock price, as in the game. The Brink of Reality costs Dream Fragments instead.
+SITES = [(id_, name, balanced_price(unlock), balanced_price(unlock) / 5 if unlock else dig, *rest)
+         for id_, name, unlock, dig, *rest in SITES]

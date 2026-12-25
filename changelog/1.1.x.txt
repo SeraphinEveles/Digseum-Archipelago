@@ -1,0 +1,13 @@
+Digseum - Archipelago world
+
+1.1.0
+- Balance: gold prices above 1T are much lower, for dig sites and shop upgrades. Funding Rainbow Bridge costs 1.5e15 instead
+  of 9e19, and Astral Plane 7.6e17 instead of 5e26. Digs still cost a fifth of the site's price.
+- Logic: late game income was hugely overestimated, because it assumed you spent every Dream Fragment on Wishes. Wishes and
+  Godlike Relics are now a bonus that logic never expects.
+- Logic: dig sites now come into logic strictly in order. Snowy Summit could be in logic before Mount Stone.
+- Logic: every dig site after the Mud Pit now expects more digging power (pickaxe strength, area, stamina and Ghost Digger).
+- Mod: dream tree tiles with a hinted check are now colored: purple for priority, blue for other hints, orange for avoid.
+  Their tooltips say which level is hinted.
+- The logic changes only affect new seeds. The new mod, with its new prices, also works with seeds made on 1.0.0. Seeds made
+  with this version need the new mod.

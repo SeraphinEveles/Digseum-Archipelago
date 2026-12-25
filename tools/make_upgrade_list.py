@@ -10,7 +10,7 @@ from digseum.economy import ECONOMY_IDS
 LOGIC = {*ECONOMY_IDS, "Eye1", "BrinkOfReality"}
 UNITS = ["", "K", "M", "B", "T"]
 def gold(n):
-    if n >= 1e15: return f"{n:.0e}".replace("e+", "e")
+    if n >= 1e15: return f"{n:.1e}".replace(".0e", "e").replace("e+", "e")
     i = 0
     while n >= 1000 and i < 4: n /= 1000; i += 1
     return f"{n:g}{UNITS[i]}"
@@ -64,7 +64,7 @@ o = ["# Digseum upgrades", "",
  "- **Checks** are named `Shop - <upgrade> <level>` and `Dream Tree - <upgrade> <level>`. Dream tree upgrades with one level have no number.",
  "- **Logic** marks items that can be required to reach other checks.",
  "- **\\*** marks dream tree upgrades that stay hidden until you receive Third Eye.", "",
- f"## Shop ({sum(len(s[2]) for s in SHOP)} levels)", "", "Bought with gold.", "", "| Upgrade | Item | Levels | Effect per level | Logic |", "|---|---|---|---|---|"]
+ f"## Shop ({sum(len(s[2]) for s in SHOP)} levels)", "", "Bought with gold. Prices above 1T are lower than in the normal game.", "", "| Upgrade | Item | Levels | Effect per level | Logic |", "|---|---|---|---|---|"]
 for i, n, c, v in SHOP: o.append(f"| {n} | {ITEMS['shop:'+i][0]} | {len(c)} | {SHOP_FX[i]} {'+2, then +7 at level 13' if i == 'Stamina' else plus(v)} | {'Yes' if i in LOGIC else ''} |")
 o += ["", "### Gold cost per level", "", "| Level | " + " | ".join(s[1] for s in SHOP) + " |", "|---" * (len(SHOP) + 1) + "|"]
 for l in range(max(len(s[2]) for s in SHOP)): o.append(f"| {l+1} | " + " | ".join(gold(s[2][l]) if l < len(s[2]) else "" for s in SHOP) + " |")
@@ -75,7 +75,9 @@ for g, ids in GROUPS:
         _, n, c, v, hid = dream[i]
         item = "Not in the pool" if i in ("LocationKeepUnlocked", "KeepUpgrades") else ITEMS["dream:" + i][0]
         o.append(f"| {n}{' \\*' if hid else ''} | {item} | {len(c)} | {steps(c)} | {FX[i](v)} | {'Yes' if i in LOGIC else ''} |")
-o += ["", "## Other items", "", "| Item | Copies | Effect |", "|---|---|---|",
+o += ["", "## Dig site prices", "", "| Site | Fund | Each dig |", "|---|---|---|",
+ *[f"| {s[1]} | {gold(s[2])} | {gold(s[3])} |" for s in SITES[1:13]], "",
+ "## Other items", "", "| Item | Copies | Effect |", "|---|---|---|",
  "| Progressive Dig Site | 12 | Opens the next dig site, from Forest Of Secrets to Astral Plane |",
  "| Gold Pouch | Filler | 5 minutes of your current income (at least 100 gold, times your gold multiplier) |",
  "| Dream Fragment Bundle | Filler | 2 Dream Fragments, times your current Dream Fragment value |",

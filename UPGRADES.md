@@ -9,7 +9,7 @@ Every upgrade in the randomizer. Buying a level in game sends that level's check
 
 ## Shop (47 levels)
 
-Bought with gold.
+Bought with gold. Prices above 1T are lower than in the normal game.
 
 | Upgrade | Item | Levels | Effect per level | Logic |
 |---|---|---|---|---|
@@ -30,13 +30,13 @@ Bought with gold.
 | 6 | 2.2B | 20M | 600K | 9K |
 | 7 | 9B | 100M | 2M | 12K |
 | 8 |  | 1B | 10M | 15K |
-| 9 |  | 4T | 400M | 40K |
-| 10 |  | 1e15 | 8e16 | 150K |
-| 11 |  | 2e18 | 2e20 | 2M |
-| 12 |  | 4e21 | 5e25 | 80M |
-| 13 |  |  | 1e29 | 2T |
-| 14 |  |  |  | 5e15 |
-| 15 |  |  |  | 9e18 |
+| 9 |  | 1.7T | 400M | 40K |
+| 10 |  | 16T | 91T | 150K |
+| 11 |  | 330T | 2.1e15 | 2M |
+| 12 |  | 6.9e15 | 3e17 | 80M |
+| 13 |  |  | 6.3e18 | 1.3T |
+| 14 |  |  |  | 30T |
+| 15 |  |  |  | 600T |
 
 ## Dream tree (90 levels)
 
@@ -65,7 +65,7 @@ Bought with Dream Fragments (DF) while prestiging.
 | Dreaming of Relics | Dreaming of Relics | 1 | 2 | Relic value +10% for every Dream Fragment ever gained | Yes |
 | Valuable | Progressive Valuable | 2 | 2, 3 | Relic value +200%, +500% | Yes |
 | Ascended Relics | Ascended Relics | 1 | 5 | x100 relic value for every 100 levels a relic has | Yes |
-| Godlike Relics | Godlike Relics | 1 | 100 | x10,000 relic value for every 1,000 levels a relic has | Yes |
+| Godlike Relics | Godlike Relics | 1 | 100 | x10,000 relic value for every 1,000 levels a relic has |  |
 
 ### Relics from one dig site
 
@@ -121,11 +121,28 @@ Bought with Dream Fragments (DF) while prestiging.
 | Upgrade | Item | Levels | Cost (DF) | Effect | Logic |
 |---|---|---|---|---|---|
 | Third Eye | Third Eye | 1 | 4 | Reveals the hidden dream tree upgrades | Yes |
-| Wish \* | Wish | 1 | 3 | Adds Wish to the shop: 1 Dream Fragment for +1 level on every relic you own | Yes |
-| Miracle \* | Progressive Miracle | 3 | 100 each | Levels per Wish +1, +1, +2 | Yes |
+| Wish \* | Wish | 1 | 3 | Adds Wish to the shop: 1 Dream Fragment for +1 level on every relic you own |  |
+| Miracle \* | Progressive Miracle | 3 | 100 each | Levels per Wish +1, +1, +2 |  |
 | Gold Pocket | Gold Pocket | 1 | 2 | Keep 10% of your gold on prestige |  |
 | Unchanged | Not in the pool | 1 | 2 | Nothing: shop upgrades are already permanent |  |
 | Where Am I? \* | Where Am I? | 1 | 1000 | Opens the Brink of Reality | Yes |
+
+## Dig site prices
+
+| Site | Fund | Each dig |
+|---|---|---|
+| Forest Of Secrets | 500 | 100 |
+| Echo Cave | 8K | 1.6K |
+| Mushroom Grotto | 40K | 8K |
+| Lost Pyramids | 300K | 60K |
+| Mount Stone | 10M | 2M |
+| Snowy Summit | 100M | 20M |
+| Mucky Marsh | 800M | 160M |
+| Jungle Temple | 12B | 2.4B |
+| Volcanic Wasteland | 2T | 400B |
+| Cloudtop Castle | 25T | 5T |
+| Rainbow Bridge | 1.5e15 | 300T |
+| Astral Plane | 7.6e17 | 1.5e17 |
 
 ## Other items
 

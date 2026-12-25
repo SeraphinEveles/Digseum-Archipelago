@@ -196,6 +196,6 @@ class DigseumWorld(World):
 
     def fill_slot_data(self) -> Mapping[str, Any]:
         return {
-            "format": 1,
+            "format": 2,  # 2 = balanced late game prices
             **self.options.as_dict("goal", "gold_multiplier", "dream_fragment_multiplier", "site_level_checks"),
         }

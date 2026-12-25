@@ -4,7 +4,7 @@ An [Archipelago](https://archipelago.gg) multiworld implementation for **Digseum
 connects the game to a multiworld. The mod changes the game in memory when it starts, so the game's own files are never
 edited, and it can be turned off at any time.
 
-**Version 1.0.0.** Please report any problems as issues.
+**Version 1.1.0.** Please report any problems as issues.
 Tested with Archipelago 0.6.8 and the Windows version of the game from Steam.
 
 ## What is randomized
@@ -70,6 +70,9 @@ Don't update the apworld in the middle of a multiworld. Finish it on the version
 
 Press **F1** for a text console with chat, `!hint` and your hints. If the connection drops, keep playing: checks are sent when
 it comes back.
+
+Dream tree tiles light up when one of their checks is hinted: purple for priority, blue for other hints, orange for items marked
+to avoid. The border still shows whether you can buy the next level.
 
 Steam achievements are off while the mod is on. To play the normal game, run `Uninstall Archipelago.bat`.
 

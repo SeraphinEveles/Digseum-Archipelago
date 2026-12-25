@@ -14,7 +14,10 @@ SAVING_MINUTES = 5  # minutes of income spent saving for one purchase
 DUPLICATES = 10  # copies of each relic found per site (about 20 digs)
 SITE_LEVEL = 10  # level reached at each site in those digs
 NIGHTMARE_DIGS = 3  # attempts at the Brink of Reality
-MIN_COVERAGE = 0.30  # share of the site's tiles that one dig must be able to clear
+# Share of a site's tiles that one dig must be able to clear. In simulated digs, 0.65 finds about 70% of the relics,
+# while 0.30 only finds about 25%.
+MIN_COVERAGE = 0.65
+NIGHTMARE_COVERAGE = 0.60  # lower, because logic allows several attempts
 DIGS_PER_CYCLE = 8  # fragment hunting digs per site between prestiges
 CYCLES = 3  # prestiges spent saving for one dream upgrade
 
@@ -27,10 +30,10 @@ ECONOMY_IDS = (
     "PickaxeStrength", "PickaxeArea", "Stamina", "Marketing",
     "PopularityMult1", "PopularityMult2", "BasePopularity1", "RelicPopularity1",
     "RelicStartLevel1", "RelicStartLevel2", "RelicStartLevel3", "RelicLevel1", "RelicLevel2",
-    "RelicValue1", "RelicValue2", "RelicAscend1", "RelicAscend2", *RELICS_FROM.values(),
+    "RelicValue1", "RelicValue2", "RelicAscend1", *RELICS_FROM.values(),
     "LocationGoldMult1", "DreamFragChance1", "TotalDreamFrags1", "TotalDreamFrags2", "TotalDreamFrags3",
     "TotalDreamFrags4", "TotalDreamFrags5", "TotalDreamFrags6", "MultiDreamFrag", "DreamFragValue1",
-    "DreamFragValue2", "Wish", "Wish2", "Stamina1", "Stamina2", "PickStrength1", "GhostDigger1",
+    "DreamFragValue2", "Stamina1", "Stamina2", "PickStrength1", "GhostDigger1",
 )
 
 
@@ -71,7 +74,6 @@ def estimate(counts: tuple[int, ...], site_items: int) -> Estimate:
              + DUPLICATES * (1 + total("RelicLevel1") + total("RelicLevel2")) - 1)
     site_boost = 1 + SITE_LEVEL * (30 + total("LocationGoldMult1")) / 100
     value_mult = (1 + total("RelicValue2") / 100) * site_boost
-    wish_levels = 1 + total("Wish2") if owned["Wish"] else 0
 
     chance = min((30 + total("DreamFragChance1")) / 100, 1)
     extra_fragments = sum(total(f"TotalDreamFrags{i}") for i in range(1, 7))
@@ -83,8 +85,10 @@ def estimate(counts: tuple[int, ...], site_items: int) -> Estimate:
     income = 0.0
     for index in range(min(site_items, 12) + 1):
         site_id, _, _, fee, _, _, tiles, site_fragments, relic_ids = SITES[index]
-        if fee * 3 > income * SAVING_MINUTES or coverage(index, energy, strength, area, ghosts) < MIN_COVERAGE:
-            continue
+        # Sites come into logic strictly in order. The Mud Pit is free and always open, so it needs no upgrades.
+        if index and (fee * 3 > income * SAVING_MINUTES
+                      or coverage(index, energy, strength, area, ghosts) < MIN_COVERAGE):
+            break
         sites.add(index)
         relics += len(relic_ids)
         site_mult = 1 + (total(RELICS_FROM[site_id]) if site_id in RELICS_FROM else 0)
@@ -102,15 +106,12 @@ def estimate(counts: tuple[int, ...], site_items: int) -> Estimate:
                 fragments += min(available, DIGS_PER_CYCLE * per_dig) * fragment_value
         fragment_boost = 1 + total("RelicValue1") / 100 * fragments * CYCLES
         visitors = (base_visitors + total("RelicPopularity1") * relics) * visitor_mult
-        # One cycle's fragments go into Wishes, each of which levels up every relic.
-        wished = level + int(fragments * wish_levels)
-        relic_value = base_value + growth * (wished - 6)
-        if wished >= 99:
-            relic_value *= (1 + total("RelicAscend1")) * ((wished + 1) // 100)
-        if wished >= 999:
-            relic_value *= (1 + total("RelicAscend2")) * ((wished + 1) // 1000)
+        # Wishes and Godlike Relics can raise this enormously, but logic never expects a player to rely on them.
+        relic_value = base_value + growth * (level - 6)
+        if level >= 99:
+            relic_value *= (1 + total("RelicAscend1")) * ((level + 1) // 100)
         income = max(income, relic_value * value_mult * fragment_boost * visitors)
     if (fragments * CYCLES >= SITES[13][3] * NIGHTMARE_DIGS
-            and coverage(13, energy, strength, area, ghosts) >= MIN_COVERAGE * 2):
+            and coverage(13, energy, strength, area, ghosts) >= NIGHTMARE_COVERAGE):
         sites.add(13)
     return Estimate(income * SAVING_MINUTES, fragments * CYCLES, frozenset(sites))

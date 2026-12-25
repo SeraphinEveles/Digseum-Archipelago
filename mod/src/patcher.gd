@@ -28,6 +28,9 @@ const EDITS := {
 		["func get_dream_upgrade_desc(upgrade: DreamUpgrade, curr_level: int) -> String:\n",
 			"func get_dream_upgrade_desc(upgrade: DreamUpgrade, curr_level: int) -> String:\n\treturn APMod.describe(\"dream\", upgrade.id, curr_level+1)\n"],
 	],
+	"DreamTree/DreamTreeNode.gd": [
+		["func refresh_ui() -> void:\n", "func refresh_ui() -> void:\n\tAPMod.tint_tile(self)\n"],
+	],
 	"MainMenu.gd": [
 		["\tcontinue_btn.visible = State.has_save()", "\tAPMod.menu_opened(self)"],
 		["\tvar curr_scn_str: String = State.load_save()",
