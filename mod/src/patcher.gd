@@ -31,10 +31,18 @@ const EDITS := {
 	"DreamTree/DreamTreeNode.gd": [
 		["func refresh_ui() -> void:\n", "func refresh_ui() -> void:\n\tAPMod.tint_tile(self)\n"],
 	],
+	"DreamTree/DreamTree.gd": [
+		["\tRefs.dream_tooltip.load_node(node)\n", "\tAPMod.wrap_tooltip(Refs.dream_tooltip)\n\tRefs.dream_tooltip.load_node(node)\n"],
+	],
 	"MainMenu.gd": [
 		["\tcontinue_btn.visible = State.has_save()", "\tAPMod.menu_opened(self)"],
 		["\tvar curr_scn_str: String = State.load_save()",
 			"\tif not APMod.begin_play(): return\n\tvar curr_scn_str: String = State.load_save()\n\tAPMod.play_loaded()"],
+	],
+	"Upgrades/UpgradeEntry.gd": [
+		["\tbuy_btn.pressed.connect(_on_buy_btn_pressed)\n",
+			"\tbuy_btn.pressed.connect(_on_buy_btn_pressed)\n\tupgrade_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART\n\tupgrade_details.custom_minimum_size.x = 200\n"],
+		["\"[center]%s[/center]\"%upgrade.name", "\"[center]%s[/center]\"%APMod.shop_title(upgrade)"],
 	],
 	"Upgrades/UpgradesPopup.gd": [
 		["\tvar cost: int = entry.get_cost()", "\tvar cost: float = entry.get_cost()"],

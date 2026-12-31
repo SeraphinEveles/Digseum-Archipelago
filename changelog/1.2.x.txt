@@ -1,0 +1,8 @@
+Digseum - Archipelago world
+
+1.2.0
+- Fixed: long item names stretched the upgrades menu off the screen, so upgrades couldn't be bought. They now wrap.
+- Fixed: the same problem in the dream tree tooltip.
+- Item names over 60 characters are cut short, and a tooltip lists at most 3 hinted levels, so menus always fit.
+- The number received is now next to the upgrade's name in the upgrades menu.
+- Only the mod changed. It works with seeds made on 1.0.0 and 1.1.0.

@@ -6,6 +6,8 @@ const Ui = preload("res://digseum_ap/ui.gd")
 const GOAL_NIGHTMARE := 0
 const GOAL_ASTRAL := 1
 const GOAL_DREAM_TREE := 2
+const MAX_HINTS := 3  # hinted levels listed in one tooltip
+const MAX_NAME := 60  # longer item names are cut off, so menus always fit on the screen
 # Background of dream tree tiles with a hinted check, most important first.
 const HINT_COLORS := [
 	[NetworkHint.Status.PRIORITY, Color("a548ff")],
@@ -65,7 +67,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute("user://ap_saves")
 
 	Archipelago.AP_GAME_NAME = "Digseum"
-	Archipelago.AP_CLIENT_VERSION = Version.val(1, 1, 0)
+	Archipelago.AP_CLIENT_VERSION = Version.val(1, 2, 0)
 	Archipelago.connected.connect(_on_connected)
 	Archipelago.disconnected.connect(_on_disconnected)
 	Archipelago.connectionrefused.connect(func(_c, json): ui.set_status("Refused: " + ", ".join(json.get("errors", ["unknown"]))))
@@ -339,19 +341,33 @@ func reward_text(key: String) -> String:
 	var item := _scouted(key)
 	if not item: return "No check here" if connected and not Archipelago.location_exists(loc_ids.get(key, 0)) else "Unknown item"
 	var text := item.get_name()
+	if text.length() > MAX_NAME: text = text.left(MAX_NAME - 3).strip_edges() + "..."
 	if item.dest_player_id != Archipelago.conn.player_id:
 		text += " for " + Archipelago.conn.get_player_name(item.dest_player_id, false)
 	return text.replace("[", "(").replace("]", ")")
 
+# The game never wraps this text, so a long item name would run off the screen.
+func wrap_tooltip(tooltip: DreamUpgradeTooltip) -> void:
+	tooltip.description_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tooltip.description_text.custom_minimum_size.x = 190
+
+# The received count goes in the title, which leaves room for long item names below it.
+func shop_title(upgrade: Upgrade) -> String:
+	if upgrade.id == "Wish" or upgrade.id == "Prestige": return upgrade.name
+	var limit := upgrade.max_level()
+	return "%s (%d/%d received)" % [upgrade.name, mini(items.count("shop:" + upgrade.id), limit), limit]
+
 func describe(kind: String, id: String, level: int) -> String:
 	var key := "%s:%s:%d" % [kind, id, level]
-	var limit: int = UpgradeStore.search(id).max_level() if kind == "shop" else UpgradeStore.search_dream(id).get_max_level()
+	if kind == "shop": return reward_text(key)
+	var limit: int = UpgradeStore.search_dream(id).get_max_level()
 	var owned := "Received %d / %d" % [mini(items.count("%s:%s" % [kind, id]), limit), limit]
 	if level > limit: return owned
 	var text := "%s\n%s" % [reward_text(key), owned]
-	if kind == "dream":
-		for hinted: int in hinted_levels(id):
-			if limit == 1: text += "\nHinted!"
-			elif hinted == level: text += "\nHinted: this level"
-			else: text += "\nHinted: Lv. %d, %s" % [hinted, reward_text("dream:%s:%d" % [id, hinted])]
+	var hints := hinted_levels(id)
+	for hinted: int in hints.slice(0, MAX_HINTS):
+		if limit == 1: text += "\nHinted!"
+		elif hinted == level: text += "\nHinted: this level"
+		else: text += "\nHinted: Lv. %d, %s" % [hinted, reward_text("dream:%s:%d" % [id, hinted])]
+	if hints.size() > MAX_HINTS: text += "\n%d more hinted" % (hints.size() - MAX_HINTS)
 	return text
